@@ -88,25 +88,35 @@ class Controller:
         self._view.update_page()
 
 
+
     def handle_cammino_minimo(self, e):
-        id_luogo_partenza_selezionato = self._view._dd_luogo_partenza.value
-        print(id_luogo_partenza_selezionato)
-        if id_luogo_partenza_selezionato is None:
-            self._view.alert("Seleziona un luogo di partenza")
-            return
-        id_luogo_arrivo_selezionato = self._view._dd_luogo_arrivo.value
-        print(id_luogo_arrivo_selezionato)
-        if id_luogo_arrivo_selezionato is None:
-            self._view.alert("Seleziona un luogo di arrivo")
-            return
 
-        self._model._luogo_partenza = self._model.dizionario_luoghi[int(id_luogo_partenza_selezionato)]
-        self._model._luogo_arrivo = self._model.dizionario_luoghi[int(id_luogo_arrivo_selezionato)]
+        id_partenza = self._view._dd_luogo_partenza.value # Id preso dal menu
+        self._model._luogo_partenza = self._model.dizionario_luoghi[int(id_partenza)] # Luogo
 
-        costo, percorso = self._model.calcola_cammino_minimo()
+        id_arrivo = self._view._dd_luogo_arrivo.value
+        self._model._luogo_arrivo = self._model.dizionario_luoghi[int(id_arrivo)]
+
+        print(self._model._luogo_partenza)
+        print(self._model._luogo_arrivo)
+
+        peso, percorso = self._model.calcola_cammino_minimo_con_networkx()
+        self._view._lst_results.controls.clear()
         if percorso is None:
-            print("Nessun percorso trovato")
+            self._view._lst_results.controls.append(ft.Text(f"Nessun percorso trovato"))
         else:
-            print(f"Costo: {costo}")
-            for luogo in percorso:
-                print(luogo)
+            self._view._lst_results.controls.append(ft.Text(f"Peso minimo: {peso}"))
+            self._view._lst_results.controls.append(ft.Text(f"Percorso minimo:"))
+            for nodo in percorso:
+                self._view._lst_results.controls.append(ft.Text(f"{nodo}"))
+
+        self._view.update_page()
+
+
+
+
+
+
+
+
+

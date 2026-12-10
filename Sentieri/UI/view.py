@@ -7,8 +7,8 @@ class View:
         self._page.scroll = ft.ScrollMode.AUTO
         self._controller = None
         self._dd_luogo_partenza = ft.Dropdown(label="Luogo di partenza", width=350, disabled = True)
-        self._lst_results = ft.ListView(expand=1, spacing=10, padding=20, auto_scroll=False)
         self._dd_luogo_arrivo = ft.Dropdown(label="Luogo di arrivo", width=350, disabled = True)
+        self._lst_results = ft.ListView(expand=1, spacing=10, padding=20, auto_scroll=False)
 
     def set_controller(self, controller):
         self._controller = controller
@@ -23,14 +23,8 @@ class View:
             ft.Text("Costruisci il grafo, scegli un luogo e visita i luoghi raggiungibili."),
             ft.Row([ft.Button("Crea grafo", on_click=self._controller.handle_crea_grafo)],
                    wrap=True),
-            ft.Row([self._dd_luogo_partenza,
-                    self._btn_va,
-                    self._btn_vp],
-                   wrap=True),
-            ft.Row([self._dd_luogo_arrivo,
-                    self._btn_cm],
-                   wrap=True),
-
+            ft.Row([self._dd_luogo_partenza, self._btn_va, self._btn_vp], wrap=True),
+            ft.Row([self._dd_luogo_arrivo, self._btn_cm], wrap=True),
             self._lst_results)
 
         self._controller.populate_dropdown(self._dd_luogo_partenza)

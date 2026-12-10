@@ -56,51 +56,59 @@ class Model:
                 peso_calcolato = float(sentiero.lunghezza_km)
             else:
                 peso_calcolato = float(sentiero.lunghezza_km)*1.5
+
             if self.grafo.has_edge(u, v):
                 peso_precedente = self.grafo[u][v]["peso"]
-                if peso_calcolato>peso_precedente:
+                if peso_calcolato < peso_precedente:
                     self.grafo[u][v]["peso"] = peso_calcolato
             else:
-                self.grafo.add_edge(u, v, peso = peso_calcolato)
-            for u, v, data in self.grafo.edges(data=True):
-                print(f"{u} - {v} - {data['peso']}")
+                self.grafo.add_edge(u, v, peso = peso_calcolato) # Multigrafo con archi multipli tra due nodi, pesati
 
 
-    def calcola_cammino_minimo(self):
+    # Calcolo del cammino minimo con la funzione single_source_dijkstra() di NetworkX
+    def calcola_cammino_minimo_con_networkx(self):
+
+        source = self._luogo_partenza
+        target = self._luogo_arrivo
+
         try:
-            costo, percorso = nx.single_source_dijkstra(self.grafo, self._luogo_partenza, self._luogo_arrivo, weight="peso")
+            peso, percorso = nx.single_source_dijkstra(self.grafo, source, target, weight ="peso")
+            return peso, percorso
+
         except NetworkXNoPath:
-            costo, percorso = (0, None)
-        return costo, percorso
+            print("Nessun percorso")
+            return float("inf"), None
 
 
-    def calcola_cammino_minimo_ricorsione(self):
 
-        self._pesoMigliore = float("inf")
-        self._soluzioneMigliore = None
+    # Mia versione ricorsiva del calcolo del cammino minimo (per verificare il
+    # funzionamento senza altre ottimizzazioni scegliere nodi in componenti
+    # connesse di dimensini ridotte, es. da "Ingresso Sud" a "Sella delle Nuvole"
+    def calcola_cammino_minimo(self):
 
+        # Qui memorizzo, ed aggiorno di volta in volta, peso minimo e percorso minimo
+        self._peso_minimo = float("inf")
+        self._percorso_minimo = None
+
+        # Soluzione parziale
         parziale = [self._luogo_partenza]
+
+        # Avvio la ricorsione
         self.ricorsione(parziale)
 
-        if self._soluzioneMigliore is None:
-            return None, None
+        return self._peso_minimo, self._percorso_minimo
 
-        return self._pesoMigliore, self._soluzioneMigliore
 
     def ricorsione(self, parziale):
-        # Caso base: il cammino ha raggiunto la destinazione
+        # Se ho finito (ovvero la soluzione è arrivata al nodo destinazione)
         if parziale[-1] == self._luogo_arrivo:
-            peso = 0
+            peso_cammino_corrente = self.calcola_peso_cammino(parziale)
+            # Se il peso del cammino corrente è minore del minimo trovato finora, aggiorno
+            if peso_cammino_corrente < self._peso_minimo:
+                self._peso_minimo = peso_cammino_corrente
+                self._percorso_minimo = copy.deepcopy(parziale)
 
-            peso = self.calcolaPeso(parziale)
-
-            if peso < self._pesoMigliore:
-                self._pesoMigliore = peso
-                self._soluzioneMigliore = copy.deepcopy(parziale)
-
-            return
-
-        # Altrimenti esploro i vicini dell'ultimo luogo
+        #Altrimenti, se non ho finito
         for vicino in self.grafo.neighbors(parziale[-1]):
             if vicino not in parziale:
                 parziale.append(vicino)
@@ -108,12 +116,28 @@ class Model:
                 parziale.pop()
 
 
-    def calcolaPeso(self, cammino):
+    # Funzione per calcolare il peso del cammino (della soluzione) una volta trovata
+    def calcola_peso_cammino(self, cammino):
         peso = 0
-
-        for i in range(len(cammino) - 1):
-            luogo1 = cammino[i]
-            luogo2 = cammino[i + 1]
-            peso += self.grafo[luogo1][luogo2]["peso"]
+        for i in range(len(cammino)-1):
+            a = cammino[i]
+            b = cammino[i+1]
+            peso += self.grafo[a][b]["peso"]
 
         return peso
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
