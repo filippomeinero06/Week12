@@ -11,6 +11,8 @@ class View:
         self._lst_result = None
         self._txtAuthorId = None
 
+        self._dd_lun = ft.Dropdown(label="Lunghezza (LUN)", width=350, disabled = True)
+
     def load_interface(self):
         self._page.controls.append(
             ft.Text("Pubblicazioni scientifiche", color="pink", size=24)
@@ -34,6 +36,23 @@ class View:
         self._page.controls.append(
             ft.Row(
                 [self._btnCreateGraph, self._txtAuthorId, self._btnConnectedComponent],
+                alignment=ft.MainAxisAlignment.CENTER,
+                wrap=True,
+            )
+        )
+
+        self._btn_calcola_percorso = ft.ElevatedButton(
+            text="Calcola percorso",
+            on_click=self._controller.handleCalcolaPercorso,
+            bgcolor="grey",
+            color="white",
+            width=210,
+            disabled = True,
+        )
+
+        self._page.controls.append(
+            ft.Row(
+                [self._dd_lun, self._btn_calcola_percorso],
                 alignment=ft.MainAxisAlignment.CENTER,
                 wrap=True,
             )

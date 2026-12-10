@@ -1,3 +1,5 @@
+import copy
+
 from networkx.algorithms.traversal import dfs_tree
 
 from Pubblicazioni.database.DAO import DAO
@@ -8,6 +10,7 @@ class Model:
         self._lista_autori = []
         self._dizionario_autori = {}
         self._grafo = None
+        self._nodo_sorgente = None
 
 
     # Costruzione del grafo con la query SQL più complessa per gli archi
@@ -129,8 +132,46 @@ class Model:
         return elenco_nodi
 
 
+    def calcola_percorso_massimo(self, lunghezza):
+        print(lunghezza)
+        print(self._nodo_sorgente)
+        parziale = [self._nodo_sorgente]
+
+        self._percorso_massimo = []
+        self._peso_massimo = -1 # Non ci sono autori che hanno tra loro meno di -1 collaborazioni
+
+        self._ricorsione(lunghezza, parziale)
+
+        print(self._peso_massimo)
+        print(self._percorso_massimo)
+        return self._percorso_massimo, self._peso_massimo
 
 
+    def _ricorsione(self, lunghezza, parziale):
+        # Finito?
+        if len(parziale) == lunghezza:
+            peso = self.calcola_peso_percorso(parziale)
+
+            if peso > self._peso_massimo:
+                self._peso_massimo = peso
+                self._percorso_massimo = copy.deepcopy(parziale)
+            return
+
+        # Non finito -> ricorro
+        for vicino in self._grafo.neighbors(parziale[-1]): # Ultimo nodo aggiunto
+            if vicino not in parziale:
+                parziale.append(vicino)
+                self._ricorsione(lunghezza, parziale)
+                parziale.pop()
+
+
+    def calcola_peso_percorso(self, percorso):
+        peso_tot = 0
+        for i in range(0, len(percorso)-1):
+            u = percorso[i]
+            v = percorso[i+1]
+            peso_tot += self._grado[u][v]['p']
+        return peso_tot
 
 
 
