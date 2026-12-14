@@ -107,6 +107,7 @@ class Model:
             if peso_cammino_corrente < self._peso_minimo:
                 self._peso_minimo = peso_cammino_corrente
                 self._percorso_minimo = copy.deepcopy(parziale)
+            return
 
         #Altrimenti, se non ho finito
         for vicino in self.grafo.neighbors(parziale[-1]):
