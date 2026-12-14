@@ -1,7 +1,4 @@
 import copy
-
-from networkx.algorithms.traversal import dfs_tree
-
 from Pubblicazioni.database.DAO import DAO
 import networkx as nx
 
@@ -10,7 +7,12 @@ class Model:
         self._lista_autori = []
         self._dizionario_autori = {}
         self._grafo = None
-        self._nodo_sorgente = None
+
+        self._percorso_massimo = []
+        self._peso_massimo = -1
+
+        # Aggiunta per gestire le verifiche richieste nella ricerca del cammino massimo
+        self._paesi_autore = None
 
 
     # Costruzione del grafo con la query SQL più complessa per gli archi
@@ -138,17 +140,19 @@ class Model:
         parziale = [self._nodo_sorgente]
 
         self._percorso_massimo = []
-        self._peso_massimo = -1 # Non ci sono autori che hanno tra loro meno di -1 collaborazioni
+        self._peso_massimo = -1
 
-        self._ricorsione(lunghezza, parziale)
+        # Aggiunta per gestire le verifiche richieste nella ricerca del cammino massimo
+        if self._paesi_autore is None:
+            self._paesi_autore = DAO.read_all_author_countries()
 
+        self.ricorsione(lunghezza, parziale)
         print(self._peso_massimo)
         print(self._percorso_massimo)
         return self._percorso_massimo, self._peso_massimo
 
-
-    def _ricorsione(self, lunghezza, parziale):
-        # Finito?
+    def ricorsione(self, lunghezza, parziale):
+        # Finito ?
         if len(parziale) == lunghezza:
             peso = self.calcola_peso_percorso(parziale)
 
@@ -157,29 +161,39 @@ class Model:
                 self._percorso_massimo = copy.deepcopy(parziale)
             return
 
-        # Non finito -> ricorro
-        for vicino in self._grafo.neighbors(parziale[-1]): # Ultimo nodo aggiunto
+        # Non finito
+        for vicino in self._grafo.neighbors(parziale[-1]):
             if vicino not in parziale:
                 parziale.append(vicino)
-                self._ricorsione(lunghezza, parziale)
+
+                # Istruzione aggiunta per garantire che l'autore verso cui cerco di spostarmi sia dello stesso paese
+                if self.hannoPaeseComune(parziale):
+                    self.ricorsione(lunghezza, parziale)
+
                 parziale.pop()
 
 
+    # Funzione che si occupa della verifica
+    def hannoPaeseComune(self, autori):
+        paesi_comuni = self._paesi_autore.get(
+            autori[0].author_id, set()
+        ).copy()
+
+        for autore in autori[1:]:
+            paesi_comuni.intersection_update(
+                self._paesi_autore.get(autore.author_id, set())
+            )
+
+            if not paesi_comuni:
+                return False
+
+        return bool(paesi_comuni)
+
+
     def calcola_peso_percorso(self, percorso):
-        peso_tot = 0
-        for i in range(0, len(percorso)-1):
+        peso_totale = 0
+        for i in range(len(percorso)-1):
             u = percorso[i]
             v = percorso[i+1]
-            peso_tot += self._grado[u][v]['p']
-        return peso_tot
-
-
-
-
-
-
-
-
-
-
-
+            peso_totale += self._grafo[u][v]['p']
+        return peso_totale

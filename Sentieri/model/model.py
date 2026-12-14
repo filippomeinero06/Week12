@@ -2,7 +2,7 @@ import copy
 
 import networkx as nx
 
-from database.DAO import DAO
+from Sentieri.database.DAO import DAO
 from networkx.exception import NetworkXNoPath
 
 
@@ -125,19 +125,3 @@ class Model:
             peso += self.grafo[a][b]["peso"]
 
         return peso
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-

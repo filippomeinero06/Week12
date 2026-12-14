@@ -111,12 +111,3 @@ class Controller:
                 self._view._lst_results.controls.append(ft.Text(f"{nodo}"))
 
         self._view.update_page()
-
-
-
-
-
-
-
-
-

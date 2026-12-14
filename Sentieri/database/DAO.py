@@ -1,6 +1,6 @@
-from database.DB_connect import DBConnect
-from model.luogo import Luogo
-from model.sentiero import Sentiero
+from Sentieri.database.DB_connect import DBConnect
+from Sentieri.model.luogo import Luogo
+from Sentieri.model.sentiero import Sentiero
 
 class DAO:
 
